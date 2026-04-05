@@ -1,0 +1,524 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import {
+  Check,
+  ArrowRight,
+  Zap,
+  MessageSquare,
+  Rocket,
+  Menu,
+  X,
+} from "lucide-react";
+
+const demos = [
+  {
+    name: "Restaurant Website",
+    business: "The Golden Fork",
+    image: "/images/demo-restaurant.jpg",
+  },
+  {
+    name: "Plumbing Services",
+    business: "Smith's Plumbing",
+    image: "/images/demo-plumber.jpg",
+  },
+  {
+    name: "Beauty Salon",
+    business: "Bloom Beauty Studio",
+    image: "/images/demo-salon.jpg",
+  },
+];
+
+const steps = [
+  {
+    number: "1",
+    icon: MessageSquare,
+    title: "Tell us about your business",
+    description:
+      "Share your business name, services, and what makes you unique. Takes 2 minutes.",
+  },
+  {
+    number: "2",
+    icon: Zap,
+    title: "We generate using AI",
+    description:
+      "Our AI designs, writes copy, and builds your entire website automatically.",
+  },
+  {
+    number: "3",
+    icon: Rocket,
+    title: "You go live in 24 hours",
+    description:
+      "Review your site, request any tweaks, and launch. It's that simple.",
+  },
+];
+
+const plans = [
+  {
+    name: "Starter",
+    price: "£49",
+    description: "Perfect for getting started online",
+    features: [
+      "1 page website",
+      "Mobile friendly",
+      "Hosting included",
+      "SSL certificate",
+    ],
+    plan: "starter",
+    popular: false,
+  },
+  {
+    name: "Business",
+    price: "£99",
+    description: "For growing local businesses",
+    features: [
+      "Up to 5 pages",
+      "SEO ready",
+      "Free edits monthly",
+      "Contact forms",
+      "Google Maps integration",
+    ],
+    plan: "business",
+    popular: true,
+  },
+  {
+    name: "Premium",
+    price: "£199",
+    description: "Full website with all the bells",
+    features: [
+      "Full website",
+      "Ecommerce ready",
+      "Priority support",
+      "Booking system",
+      "Analytics dashboard",
+      "Custom features",
+    ],
+    plan: "premium",
+    popular: false,
+  },
+];
+
+const faqs = [
+  {
+    question: "How fast is it?",
+    answer:
+      "Usually within 24 hours. Most websites are ready for review the same day you submit your details.",
+  },
+  {
+    question: "Can I edit it?",
+    answer:
+      "Yes! You can request edits anytime and we'll make them for you. Business and Premium plans include free monthly edits.",
+  },
+  {
+    question: "Is hosting included?",
+    answer:
+      "Yes - no extra costs. Your monthly plan includes hosting, SSL certificate, and all updates.",
+  },
+  {
+    question: "What if I need more pages later?",
+    answer:
+      "You can upgrade your plan anytime or request additional pages. We'll work with you to grow your site.",
+  },
+  {
+    question: "Do I own my website?",
+    answer:
+      "Yes, you own all your content. If you ever want to leave, we'll help you export everything.",
+  },
+];
+
+export default function Home() {
+  const [loading, setLoading] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [checkoutError, setCheckoutError] = useState("");
+
+  async function handleCheckout(plan: string) {
+    setLoading(true);
+    setCheckoutError("");
+    try {
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ plan }),
+      });
+      const data = await res.json();
+      if (data.url) {
+        window.location.href = data.url;
+      } else {
+        throw new Error(data.error || "Something went wrong.");
+      }
+    } catch (err: any) {
+      setCheckoutError(err.message || "Failed to start checkout.");
+      setLoading(false);
+    }
+  }
+
+  return (
+    <main className="min-h-screen bg-background text-foreground font-sans">
+      {/* Navbar */}
+      <nav className="fixed top-0 left-0 right-0 z-50 border-b border-border bg-background/80 backdrop-blur-md">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex h-16 items-center justify-between">
+            <div className="flex items-center gap-8">
+              <h1 className="text-xl font-bold tracking-tight">
+                LaunchSites<span className="text-primary">AI</span>
+              </h1>
+              <div className="hidden md:flex items-center gap-6">
+                <a
+                  href="#how-it-works"
+                  className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  How It Works
+                </a>
+                <a
+                  href="#pricing"
+                  className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  Pricing
+                </a>
+                <a
+                  href="#faq"
+                  className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  FAQ
+                </a>
+              </div>
+            </div>
+            <div className="hidden md:flex items-center gap-4">
+              <Button
+                size="sm"
+                onClick={() => handleCheckout("business")}
+                disabled={loading}
+              >
+                Get My Website
+              </Button>
+            </div>
+            <button
+              className="md:hidden p-2"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            >
+              {mobileMenuOpen ? (
+                <X className="size-5" />
+              ) : (
+                <Menu className="size-5" />
+              )}
+            </button>
+          </div>
+        </div>
+        {mobileMenuOpen && (
+          <div className="md:hidden border-t border-border bg-background px-4 py-4 space-y-4">
+            <a
+              href="#how-it-works"
+              className="block text-sm text-muted-foreground hover:text-foreground"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              How It Works
+            </a>
+            <a
+              href="#pricing"
+              className="block text-sm text-muted-foreground hover:text-foreground"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Pricing
+            </a>
+            <a
+              href="#faq"
+              className="block text-sm text-muted-foreground hover:text-foreground"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              FAQ
+            </a>
+            <Button
+              size="sm"
+              className="w-full"
+              onClick={() => handleCheckout("business")}
+              disabled={loading}
+            >
+              Get My Website
+            </Button>
+          </div>
+        )}
+      </nav>
+
+      {/* Hero */}
+      <section className="pt-32 pb-16 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-5xl text-center">
+          <Badge variant="secondary" className="mb-6 px-4 py-1.5">
+            <Zap className="size-3.5 mr-1.5 inline" />
+            AI-Powered Website Builder
+          </Badge>
+          <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-balance mb-6 leading-tight">
+            Get a professional website
+            <br />
+            <span className="text-primary">built in 24 hours</span>
+            <br />
+            without paying £1000+
+          </h2>
+          <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed">
+            We use AI to design, write and launch your business website fast.
+            Starting from just{" "}
+            <span className="font-semibold text-foreground">£49/month</span>.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Button
+              size="lg"
+              className="text-base px-8 h-12"
+              onClick={() => handleCheckout("business")}
+              disabled={loading}
+            >
+              {loading ? "Redirecting…" : "Get My Website"}
+              {!loading && <ArrowRight className="ml-2 size-4" />}
+            </Button>
+          </div>
+          {checkoutError && (
+            <p className="text-destructive text-sm mt-3">{checkoutError}</p>
+          )}
+          <p className="text-sm text-muted-foreground mt-4">
+            No upfront cost. Cancel anytime.
+          </p>
+        </div>
+      </section>
+
+      {/* Social Proof - Demo Screenshots */}
+      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-secondary/30">
+        <div className="mx-auto max-w-7xl">
+          <p className="text-center text-sm font-medium text-muted-foreground mb-8 uppercase tracking-wider">
+            Websites we&apos;ve built for local businesses
+          </p>
+          <div className="grid md:grid-cols-3 gap-6">
+            {demos.map((demo, i) => (
+              <div
+                key={i}
+                className="group relative overflow-hidden rounded-xl border border-border bg-card shadow-sm hover:shadow-lg transition-all duration-300"
+              >
+                <div className="aspect-[4/3] relative overflow-hidden bg-secondary flex items-center justify-center">
+                  <Image
+                    src={demo.image}
+                    alt={`${demo.name} demo`}
+                    fill
+                    className="object-cover group-hover:scale-105 transition-transform duration-500"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).style.display = "none";
+                    }}
+                  />
+                </div>
+                <div className="p-4">
+                  <p className="font-semibold">{demo.name}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {demo.business}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* How It Works */}
+      <section id="how-it-works" className="py-24 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          <div className="text-center mb-16">
+            <Badge variant="outline" className="mb-4">
+              How It Works
+            </Badge>
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mb-4 text-balance">
+              Your website in 3 simple steps
+            </h2>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              No technical skills needed. We handle everything for you.
+            </p>
+          </div>
+          <div className="grid md:grid-cols-3 gap-8">
+            {steps.map((step, i) => (
+              <div key={i} className="relative text-center">
+                <div className="size-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-6">
+                  <step.icon className="size-8 text-primary" />
+                </div>
+                <div className="absolute -top-2 left-1/2 -translate-x-1/2 size-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold">
+                  {step.number}
+                </div>
+                <h3 className="text-xl font-semibold mb-3">{step.title}</h3>
+                <p className="text-muted-foreground leading-relaxed">
+                  {step.description}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Pricing */}
+      <section
+        id="pricing"
+        className="py-24 px-4 sm:px-6 lg:px-8 bg-secondary/30"
+      >
+        <div className="mx-auto max-w-7xl">
+          <div className="text-center mb-16">
+            <Badge variant="outline" className="mb-4">
+              Pricing
+            </Badge>
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mb-4">
+              Simple, transparent pricing
+            </h2>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              No hidden fees. No setup costs. Just one monthly payment.
+            </p>
+          </div>
+          <div className="grid lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+            {plans.map((plan, i) => (
+              <Card
+                key={i}
+                className={`relative bg-card ${
+                  plan.popular
+                    ? "border-primary ring-2 ring-primary"
+                    : "border-border"
+                }`}
+              >
+                {plan.popular && (
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                    <Badge className="bg-primary text-primary-foreground">
+                      Most Popular
+                    </Badge>
+                  </div>
+                )}
+                <CardHeader className="pb-4">
+                  <CardTitle className="text-xl">{plan.name}</CardTitle>
+                  <div className="mt-4">
+                    <span className="text-4xl font-bold">{plan.price}</span>
+                    <span className="text-muted-foreground">/month</span>
+                  </div>
+                  <CardDescription className="mt-2">
+                    {plan.description}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  {plan.features.map((feature, j) => (
+                    <div key={j} className="flex items-start gap-3">
+                      <Check
+                        className={`size-5 shrink-0 mt-0.5 ${
+                          plan.popular
+                            ? "text-primary"
+                            : "text-muted-foreground"
+                        }`}
+                      />
+                      <span className="text-sm text-muted-foreground">
+                        {feature}
+                      </span>
+                    </div>
+                  ))}
+                </CardContent>
+                <CardFooter className="pt-4">
+                  <Button
+                    className="w-full"
+                    variant={plan.popular ? "default" : "outline"}
+                    onClick={() => handleCheckout(plan.plan)}
+                    disabled={loading}
+                  >
+                    {loading ? "Redirecting…" : "Get Started"}
+                  </Button>
+                </CardFooter>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="py-24 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-3xl text-center">
+          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mb-4 text-balance">
+            Get your website ready today
+          </h2>
+          <p className="text-lg text-muted-foreground mb-8">
+            No upfront cost or hidden fees. Cancel anytime.
+          </p>
+          <Button
+            size="lg"
+            className="text-base px-10 h-12"
+            onClick={() => handleCheckout("business")}
+            disabled={loading}
+          >
+            {loading ? "Redirecting…" : "Start Now"}
+            {!loading && <ArrowRight className="ml-2 size-4" />}
+          </Button>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section
+        id="faq"
+        className="py-24 px-4 sm:px-6 lg:px-8 bg-secondary/30"
+      >
+        <div className="mx-auto max-w-3xl">
+          <div className="text-center mb-16">
+            <Badge variant="outline" className="mb-4">
+              FAQ
+            </Badge>
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mb-4">
+              Frequently Asked Questions
+            </h2>
+          </div>
+          <Accordion type="single" collapsible className="w-full space-y-4">
+            {faqs.map((faq, i) => (
+              <AccordionItem
+                key={i}
+                value={`item-${i}`}
+                className="bg-card border border-border rounded-lg px-6"
+              >
+                <AccordionTrigger className="text-left font-semibold hover:no-underline">
+                  {faq.question}
+                </AccordionTrigger>
+                <AccordionContent className="text-muted-foreground">
+                  {faq.answer}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="border-t border-border py-12 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          <div className="flex flex-col md:flex-row justify-between items-center gap-6">
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-lg">
+                LaunchSites<span className="text-primary">AI</span>
+              </span>
+            </div>
+            <div className="flex items-center gap-6 text-sm text-muted-foreground">
+              <a href="#" className="hover:text-foreground transition-colors">
+                Privacy
+              </a>
+              <a href="#" className="hover:text-foreground transition-colors">
+                Terms
+              </a>
+              <a href="#" className="hover:text-foreground transition-colors">
+                Contact
+              </a>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              &copy; 2026 LaunchSites AI. All rights reserved.
+            </p>
+          </div>
+        </div>
+      </footer>
+    </main>
+  );
+}
